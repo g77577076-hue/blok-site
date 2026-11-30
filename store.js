@@ -156,6 +156,7 @@ var PD=$('#pd');if(PD){var pcode=PD.getAttribute('data-code');if(pcode==='__')pc
  if(p.soldout){$$('.addp,.buyp').forEach(function(b){b.disabled=true;b.textContent='خلص'})}
  $$('.addp').forEach(function(b){b.addEventListener('click',function(){if(need())return;add(p.code,size,qn,$('#big'))})});
  $$('.buyp').forEach(function(b){b.addEventListener('click',function(){if(need())return;add(p.code,size,qn,$('#big'));setTimeout(function(){location.href=ROOT+'checkout.html'},350)})});
+ if(/[?&]buy=1(&|$)/.test(location.search)&&!p.soldout){setTimeout(function(){if(p.sizes.length){var z=$('#sizes');z.scrollIntoView({behavior:'smooth',block:'center'});z.style.outline='2px solid var(--cu)';z.style.outlineOffset='6px';z.style.borderRadius='12px';toast('اختار المقاس وبعدها اضغط اطلب الآن')}else{var bb=$('.buyp');if(bb)bb.click()}},900)}
  var wl=$('#wl');if(wl){wl.classList.toggle('on',wish.indexOf(p.code)>-1);wl.addEventListener('click',function(){heart(p.code);wl.classList.toggle('on')})}
  var rel=$('#rel');if(rel){var o=P.filter(function(x){return x.code!==p.code});if(o.length){rel.innerHTML=o.slice(0,4).map(card).join('');reveal(rel)}else rel.parentNode.hidden=true}}}
 /* checkout */
