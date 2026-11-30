@@ -11,8 +11,9 @@ function prep(ps,os){var now=Date.now();os=(os||[]).map(function(o){try{return J
  return ps.map(function(r){var p;if(r.data){try{p=JSON.parse(r.data)}catch(e){return null}p.code=r.code;p.stock=r.stock||{};p.track=!!r.track;p.active=r.active!==false;p.remote=1;p.imgs=[r.thumb||(p.imgs&&p.imgs[0])||'1-logo-s.webp']}else{p=r;p.stock=p.stock||{};p.track=false;p.active=true}
   p.sizes=p.sizes||[];p.base=+p.price||0;p.price=p.base;
   var best=0,bo=null,cdt=0;os.forEach(function(o){if(!o.active)return;var sm=startMs(o);if(sm&&now<sm)return;var em=endMs(o);if(em&&now>em)return;var m=o.scope==='all'||(o.scope==='cat'&&o.target===p.cat)||(o.scope==='code'&&o.target===p.code);if(m&&+o.pct>best){best=+o.pct;bo=o}});
-  var op=best&&p.base?Math.round(p.base*(100-best)/100):0,sp=(p.salePrice&&+p.salePrice<p.base&&+p.salePrice>0)?+p.salePrice:0;
-  if(sp&&(!op||sp<=op)){p.price=sp;p.was=p.base;p.off=Math.round((1-p.price/p.base)*100);if(op&&bo&&bo.cd&&endMs(bo)>now)p.cd=endMs(bo)}
+  var op=best&&p.base?Math.round(p.base*(100-best)/100):0,sp=(p.salePrice&&+p.salePrice<p.base&&+p.salePrice>0)?+p.salePrice:0,se=0;
+  if(sp&&p.saleEnds){se=+new Date(p.saleEnds);if(isNaN(se))se=0;else if(now>=se){sp=0;se=0}}
+  if(sp&&(!op||sp<=op)){p.price=sp;p.was=p.base;p.off=Math.round((1-p.price/p.base)*100);if(op&&bo&&bo.cd&&endMs(bo)>now)p.cd=endMs(bo);else if(se)p.cd=se}
   else if(op){p.price=op;p.was=p.base;p.off=best;if(bo&&bo.cd&&endMs(bo)>now)p.cd=endMs(bo)}
   var t=0;for(var k in p.stock)t+=+p.stock[k]||0;p.total=t;p.soldout=p.track&&t<=0;p.lowstock=p.track&&t>0&&t<=(+p.lowAt||3);return p}).filter(function(p){return p&&p.active}).sort(function(a,b){return(a.ord||0)-(b.ord||0)})}
 var done=0;function go(ps,os){if(done)return;done=1;if(ps&&ps.length)window.PRODUCTS=prep(ps,os);else window.PRODUCTS=prep(window.PRODUCTS||[],[]);main()}
