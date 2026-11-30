@@ -15,7 +15,7 @@ def write(path, text):
         print('wrote', path)
 
 def img_name(code):
-    known = {'BLOK-60': 'blok60-og.jpg', 'BLOK-67': 'blok67-og.jpg'}
+    known = {'BLOK-60': 'blok60-og.jpg', 'BLOK-67': 'blok67-og.jpg', 'BLOK-68': 'blok68-og.jpg', 'BLOK-69': '6-blok69-og.jpg', 'BLOK-70': '8-b-b70-og.jpg', 'BLOK-71': '9-b-b71-og.jpg', 'BLK-087': '7-b-b87-og.jpg', 'BLK-091': '10-b-b91-og.jpg', 'BLK-046': '11-b-b46-og.jpg', 'BLK-093': '12-b-b93-og.jpg'}
     return known.get(code, code.lower().replace('-', '') + '-og.jpg')
 
 for d in docs:
@@ -34,7 +34,17 @@ for d in docs:
         continue
     base = float(j.get('price') or 0)
     sale = float(j.get('salePrice') or 0)
+    se = 0
+    if 0 < sale < base and j.get('saleEnds'):
+        try:
+            se = datetime.datetime.fromisoformat(j['saleEnds']).timestamp()
+        except Exception:
+            se = 0
+        if se and datetime.datetime.now().timestamp() >= se:
+            sale = 0
+            se = 0
     price = int(sale if 0 < sale < base else base)
+    pvu = (',"priceValidUntil":"%s"' % datetime.datetime.fromtimestamp(se, datetime.timezone(datetime.timedelta(hours=2))).strftime('%Y-%m-%d')) if (se and 0 < sale < base) else ''
     stock = ((f.get('stock') or {}).get('mapValue') or {}).get('fields') or {}
     total = sum(int(v.get('integerValue', 0)) for v in stock.values())
     track = (f.get('track') or {}).get('booleanValue') is True
@@ -55,10 +65,16 @@ for d in docs:
     page = (tpl.replace('{{NAMEJ}}', json.dumps(name, ensure_ascii=False)[1:-1])
                .replace('{{NAME}}', html.escape(name, quote=True))
                .replace('{{CODE}}', code).replace('{{IMG}}', img)
-               .replace('{{PRICE}}', str(price)).replace('{{AVAIL}}', avail))
+               .replace('{{PRICE}}', str(price) + pvu).replace('{{AVAIL}}', avail))
     write(code + '.html', page)
+    mn = re.fullmatch(r'(?:BLK|BLOK)-0*(\d+)', code)
+    if mn:
+        write('p' + mn.group(1) + '.html', page)
     urls.append((SITE + code + '.html', '0.8'))
 
+for extra in ['BLK-050']:
+    if os.path.exists(extra + '.html') and not any(u == SITE + extra + '.html' for u, _ in urls):
+        urls.append((SITE + extra + '.html', '0.8'))
 if len(urls) < 2:
     raise SystemExit('no products found, keeping old files')
 today = datetime.date.today().isoformat()
