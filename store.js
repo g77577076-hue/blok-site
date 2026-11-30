@@ -1,5 +1,5 @@
 (function(){
-var C=window.BLOK_CFG,FB=C.firebase,CK='blok_rc_v1',NT=0;try{NT=localStorage.getItem('blok_nt')}catch(e){}
+var C=window.BLOK_CFG,FB=C.firebase,CK='blok_rc_v2',ST=(window.PRODUCTS||[]).slice(),FBK=0,NT=0;try{NT=localStorage.getItem('blok_nt')}catch(e){}
 window.STATIC_CODES=(window.PRODUCTS||[]).map(function(p){return p.code}).concat(['BLOK-60','BLOK-67']);
 function dec(v){if(!v)return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return+v.integerValue;if('doubleValue'in v)return v.doubleValue;if('booleanValue'in v)return v.booleanValue;if('mapValue'in v){var o={},f=v.mapValue.fields||{};for(var k in f)o[k]=dec(f[k]);return o}if('arrayValue'in v)return(v.arrayValue.values||[]).map(dec);return null}
 window.BLOKdec=dec;
@@ -16,12 +16,12 @@ function prep(ps,os){var now=Date.now();os=(os||[]).map(function(o){try{return J
   if(sp&&(!op||sp<=op)){p.price=sp;p.was=p.base;p.off=Math.round((1-p.price/p.base)*100);if(op&&bo&&bo.cd&&endMs(bo)>now)p.cd=endMs(bo);else if(se)p.cd=se}
   else if(op){p.price=op;p.was=p.base;p.off=best;if(bo&&bo.cd&&endMs(bo)>now)p.cd=endMs(bo)}
   var t=0;for(var k in p.stock)t+=+p.stock[k]||0;p.total=t;p.soldout=p.track&&t<=0;p.lowstock=p.track&&t>0&&t<=(+p.lowAt||3);return p}).filter(function(p){return p&&p.active}).sort(function(a,b){return(a.ord||0)-(b.ord||0)})}
-var done=0;function go(ps,os){if(done)return;done=1;if(ps&&ps.length)window.PRODUCTS=prep(ps,os);else window.PRODUCTS=prep(window.PRODUCTS||[],[]);main()}
+var done=0;function go(ps,os){if(done)return;done=1;if(ps&&ps.length){var pp=prep(ps,os),have={};pp.forEach(function(q){have[q.code]=1});var sx=prep(ST.filter(function(q){return !have[q.code]}).map(function(q){return JSON.parse(JSON.stringify(q))}),[]);window.PRODUCTS=pp.concat(sx)}else window.PRODUCTS=prep(window.PRODUCTS||[],[]);main()}
 function rc(){try{return JSON.parse(localStorage.getItem(CK))}catch(e){return null}}
-if(!FB){go()}else{var c=rc(),fresh=c&&Date.now()-c.t<600000;
+if(!FB){go()}else{var c=rc(),fresh=c&&Date.now()-c.t<120000;
  var fx=Promise.all([col('products'),col('offers')]).then(function(r){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),ps:r[0],os:r[1]}))}catch(e){}return r});
  if(fresh){go(c.ps,c.os);fx.catch(function(){})}
- else{fx.then(function(r){go(r[0],r[1])}).catch(function(){go(c&&c.ps,c&&c.os)});setTimeout(function(){go(c&&c.ps,c&&c.os)},1800)}}
+ else{fx.then(function(r){if(done&&FBK){try{if(!sessionStorage.getItem('blok_rl')){sessionStorage.setItem('blok_rl','1');location.reload()}}catch(e){}}else go(r[0],r[1])}).catch(function(){FBK=1;go(c&&c.ps,c&&c.os)});setTimeout(function(){FBK=1;go(c&&c.ps,c&&c.os)},c?2500:6000)}}
 function main(){
 var C=window.BLOK_CFG,P=window.PRODUCTS,D=document,$=function(s,r){return(r||D).querySelector(s)},$$=function(s,r){return[].slice.call((r||D).querySelectorAll(s))};
 var ROOT=D.body.getAttribute('data-root')||'',PAGE=D.body.getAttribute('data-page');
