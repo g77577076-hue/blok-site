@@ -11,3 +11,4 @@
 ## Pages
 - [Store](https://g77577076-hue.github.io/blok-site/): catalog, price lookup, policies, FAQ
 - [سويت شيرت نبيتي سادة برقبة دائرية BLK-050](https://g77577076-hue.github.io/blok-site/BLK-050.html): 639 EGP
+- [سويت شيرت كوردروي كوارتر زيب BLOK-72](https://g77577076-hue.github.io/blok-site/BLOK-72.html): 650 EGP
