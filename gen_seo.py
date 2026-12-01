@@ -72,7 +72,7 @@ for d in docs:
         write('p' + mn.group(1) + '.html', page)
     urls.append((SITE + code + '.html', '0.8'))
 
-for extra in ['BLK-050']:
+for extra in ['BLK-050','BLOK-72']:
     if os.path.exists(extra + '.html') and not any(u == SITE + extra + '.html' for u, _ in urls):
         urls.append((SITE + extra + '.html', '0.8'))
 if len(urls) < 2:
