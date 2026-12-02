@@ -19,7 +19,7 @@ function prep(ps,os){var now=Date.now();os=(os||[]).map(function(o){try{return J
 var done=0;function go(ps,os){if(done)return;done=1;if(ps&&ps.length){var pp=prep(ps,os),have={};pp.forEach(function(q){have[q.code]=1});var sx=prep(ST.filter(function(q){return !have[q.code]}).map(function(q){return JSON.parse(JSON.stringify(q))}),[]);window.PRODUCTS=pp.concat(sx)}else window.PRODUCTS=prep(window.PRODUCTS||[],[]);main()}
 function rc(){try{return JSON.parse(localStorage.getItem(CK))}catch(e){return null}}
 if(!FB){go()}else{var c=rc(),fresh=c&&Date.now()-c.t<120000;
- var fx=Promise.all([colP(),col('offers')]).then(function(r){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),ps:r[0],os:r[1]}))}catch(e){}return r});
+ var fx=Promise.all([col('products'),col('offers')]).then(function(r){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),ps:r[0],os:r[1]}))}catch(e){}return r});
  if(fresh){go(c.ps,c.os);fx.catch(function(){})}
  else{fx.then(function(r){if(done&&FBK){try{if(!sessionStorage.getItem('blok_rl')){sessionStorage.setItem('blok_rl','1');location.reload()}}catch(e){}}else go(r[0],r[1])}).catch(function(){FBK=1;go(c&&c.ps,c&&c.os)});setTimeout(function(){FBK=1;go(c&&c.ps,c&&c.os)},c?2500:6000)}}
 function main(){
