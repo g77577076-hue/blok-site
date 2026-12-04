@@ -21,7 +21,7 @@ function prep(ps,os){var now=Date.now();os=(os||[]).map(function(o){try{return J
   else if(op){p.price=op;p.was=p.base;p.off=best;if(bo&&bo.cd&&endMs(bo)>now)p.cd=endMs(bo)}
   if(ofLive()&&OFR.wk.on&&OFR.wk.codes.indexOf(p.code)>-1&&ofWk()&&OFR.wk.price<p.price){var w0=p.was||p.base;p.price=OFR.wk.price;p.was=w0;p.off=Math.round((1-p.price/w0)*100)}
   var t=0;for(var k in p.stock)t+=+p.stock[k]||0;p.total=t;p.soldout=p.track&&t<=0;p.lowstock=p.track&&t>0&&t<=(+p.lowAt||3);return p}).filter(function(p){return p&&p.active}).sort(function(a,b){return(a.ord||0)-(b.ord||0)})}
-var done=0;function go(ps,os){if(done)return;done=1;if(ps&&ps.length){var pp=prep(ps,os),have={};pp.forEach(function(q){have[q.code]=1});var sx=prep(ST.filter(function(q){return !have[q.code]}).map(function(q){return JSON.parse(JSON.stringify(q))}),[]);window.PRODUCTS=pp.concat(sx)}else window.PRODUCTS=prep(window.PRODUCTS||[],[]);main()}
+var done=0;function go(ps,os){if(done)return;done=1;if(ps&&ps.length){var pp=prep(ps,os),have={};pp.forEach(function(q){have[q.code]=1});var sx=prep(ST.filter(function(q){return !have[q.code]}).map(function(q){return JSON.parse(JSON.stringify(q))}),[]);window.PRODUCTS=pp.concat(sx)}else window.PRODUCTS=prep(window.PRODUCTS||[],[]);window.__pr=1;try{document.dispatchEvent(new Event('blokprods'))}catch(e){}main()}
 function rc(){try{return JSON.parse(localStorage.getItem(CK))}catch(e){return null}}
 if(!FB){go()}else{var c=rc(),fresh=c&&Date.now()-c.t<120000;
  var fx=Promise.all([colP(),col('offers')]).then(function(r){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),ps:r[0],os:r[1]}))}catch(e){}return r});
