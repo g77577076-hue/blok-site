@@ -113,7 +113,7 @@ var G=$('#grid');window.BLOKcart={add:function(c,s,q){add(c,s,q||1)},open:open,i
 $$('.tabs [data-t]').forEach(function(a){var t=a.getAttribute('data-t'),on=(PAGE==='home'&&t==='home'&&!/wish=1/.test(location.search))||(PAGE==='home'&&t==='wish'&&/wish=1/.test(location.search))||(PAGE==='offers'&&t==='offers')||(PAGE==='track'&&t==='user');if(on)a.classList.add('on')});
 if(G){var cat='الكل',q='',so='';var cats=['الكل','جواكت','هوديز','سويت شيرت','قمصان','بناطيل جينز','أحذية'];
  var CH=$('#chips');function chips(){CH.innerHTML=cats.map(function(c){return'<button type="button" class="'+(c===cat?'on':'')+'" data-c="'+esc(c)+'">'+esc(c)+(c!=='الكل'?' <small>('+P.filter(function(p){return p.cat===c}).length+')</small>':'')+'</button>'}).join('')}
- var BAN='<a class="rb" href="offers.html"><b>BLACK FRIDAY</b><span>عروض البلاك فرايداي · اضغط</span><i aria-hidden="true">&#8592;</i></a>';
+ var BAN='<a class="rb" href="index.html#shop"><b>BLACK FRIDAY</b><span>عروض البلاك فرايداي · اضغط</span><i aria-hidden="true">&#8592;</i></a>';
  function rowsB(l){var h=l.map(card),cs=Math.max(1,getComputedStyle(G).gridTemplateColumns.split(' ').length);G._cols=cs;if(!(ofLive()&&OFR.on)||h.length<2)return h.join('');var g=cs*2,o=[];h.forEach(function(x,i){o.push(x);if((i+1)%g===0&&i<h.length-1)o.push(BAN)});return o.join('')}
  function list(){var WL=/[?&]wish=1/.test(location.search),t=q.toUpperCase().replace(/\s+/g,''),l=P.filter(function(p){return(!WL||wish.indexOf(p.code)>-1)&&(cat==='الكل'||p.cat===cat)&&(!q||p.name.indexOf(q)>-1||p.code.indexOf(t)>-1)});
   if(so==='lo')l.sort(function(a,b){return a.price-b.price});if(so==='hi')l.sort(function(a,b){return b.price-a.price});
