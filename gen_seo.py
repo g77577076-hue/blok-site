@@ -2,7 +2,7 @@ import base64, datetime, html, io, json, os, re, urllib.request
 SITE = 'https://g77577076-hue.github.io/blok-site/'
 FS = 'https://firestore.googleapis.com/v1/projects/blok-store/databases/(default)/documents/products?pageSize=100'
 docs = json.load(urllib.request.urlopen(FS, timeout=30)).get('documents', [])
-tpl = open('seo-template.html', encoding='utf-8').read()
+tpl = open('.github/seo-template.html', encoding='utf-8').read()
 urls = [(SITE, '1.0')]
 changed = False
 
