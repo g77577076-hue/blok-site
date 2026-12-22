@@ -212,6 +212,21 @@ body.qv-open .qv-rod{opacity:1}
 .qv-img{position:absolute;top:calc(62 * var(--u));right:calc(440 * var(--u));width:0;height:0;z-index:2;pointer-events:none}
 .qv-img .face{transform-origin:50% 0}
 .qv-img .face.side img{transform:scaleX(.40);filter:brightness(.72) saturate(.9)}
+/* real product gallery (photos come from the store's own product images) */
+.qv-img .gal{position:absolute;top:0;left:0;transform:translateX(-50%);width:calc(520 * var(--u));display:flex;flex-direction:column;gap:calc(14 * var(--u));pointer-events:none}
+body.qv-open .qv-img .gal{pointer-events:auto}
+.gbig{position:relative;width:100%;height:calc(556 * var(--u));display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:calc(3 * var(--u))}
+.gbig img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.garw{position:absolute;top:50%;transform:translateY(-50%);width:calc(38 * var(--u));height:calc(38 * var(--u));border-radius:50%;border:1px solid rgba(243,239,230,.3);background:rgba(20,23,26,.6);color:var(--ink);font-size:calc(18 * var(--u));line-height:1;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);transition:border-color .2s,color .2s,background .2s;z-index:3}
+.garw:hover{border-color:var(--bronze);color:var(--bronze);background:rgba(20,23,26,.85)}
+.garw.next{left:calc(6 * var(--u))}
+.garw.prev{right:calc(6 * var(--u))}
+.gcount{position:absolute;top:calc(10 * var(--u));right:calc(12 * var(--u));font-size:calc(11.5 * var(--u));letter-spacing:.1em;color:#CFCBC2;direction:ltr;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.gload{position:absolute;left:0;right:0;bottom:calc(10 * var(--u));text-align:center;font-size:calc(11.5 * var(--u));color:#7E786F}
+.gthumbs{display:flex;width:100%;min-width:0;box-sizing:border-box;gap:calc(8 * var(--u));overflow-x:auto;overflow-y:hidden;padding-bottom:calc(4 * var(--u));scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-x;scroll-snap-type:x proximity}
+.gthumbs button{flex:0 0 calc(48 * var(--u));width:calc(48 * var(--u));height:calc(56 * var(--u));border-radius:calc(3 * var(--u));overflow:hidden;border:1px solid rgba(243,239,230,.16);background:#101315;opacity:.6;transition:opacity .2s,border-color .2s;scroll-snap-align:center;padding:0}
+.gthumbs button.on{border-color:var(--bronze);opacity:1}
+.gthumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .qv-info{
   position:absolute;left:calc(38 * var(--u));top:50%;transform:translateY(-42%);
   width:calc(430 * var(--u));z-index:3;
@@ -259,7 +274,10 @@ body.qv-open .qv-info > *{animation:qvin .6s var(--ease) forwards}
   .qv{overflow-y:auto;background:var(--bg);padding-bottom:calc(40 * var(--u))}
   .qv-rod{right:50%;height:calc(52 * var(--u))}
   .qv-img{right:50%;top:calc(52 * var(--u))}
-  .qv-info{position:relative;left:0;top:0;transform:none;width:auto;padding:calc(0 * var(--u)) calc(22 * var(--u));margin-top:calc(300 * var(--u))}
+  .qv-info{position:relative;left:0;top:0;transform:none;width:auto;padding:calc(0 * var(--u)) calc(22 * var(--u));margin-top:calc(508 * var(--u))}
+  .qv-img .gal{width:calc(330 * var(--u))}
+  .gbig{height:calc(368 * var(--u))}
+  .gthumbs button{flex:0 0 calc(44 * var(--u));width:calc(44 * var(--u));height:calc(52 * var(--u))}
   .qv-note{display:none}
   .qv-close{top:calc(14 * var(--u));left:calc(14 * var(--u))}
 }
@@ -404,17 +422,13 @@ body.drawer-open .page{left:calc(560 * var(--u))}
       <div class="qv-name" id="qvn"></div>
       <div class="qv-price" id="qvp"></div>
       <div class="qv-code" id="qvcode"></div>
-      <div class="qv-tabs">
-        <button class="on" data-view="front">أمامي</button>
-        <button data-view="side">جانبي</button>
-      </div>
       <div class="qv-lab">المقاس</div>
       <div class="sizes" id="qvsizes"></div>
       <button class="qv-add" id="qvadd"><span class="spin"></span><span id="qvaddt">أضف للسلة</span></button>
       <div class="qv-meta"><span id="qvmeta"></span><a id="qvlink" href="#" target="_blank" rel="noopener">صفحة المنتج</a></div>
     </div>
     <button class="qv-close" id="qvclose">إغلاق ×</button>
-    <div class="qv-note">اضغط أي قطعة على الريل · أو استخدم أسهم الكيبورد</div>
+    <div class="qv-note">اسحب الصور أو استخدم الأسهم · Esc للإغلاق</div>
   </div>
 
 </div><!-- /page -->
@@ -714,6 +728,7 @@ addEventListener("wheel", e=>{
 }, {passive:false});
 
 addEventListener("keydown", e=>{
+  if(qvOpen && (e.key==="ArrowLeft" || e.key==="ArrowRight")){ galStep(e.key==="ArrowLeft" ? 1 : -1); e.preventDefault(); return }
   if(e.key==="ArrowRight"){ target = clamp(target + GAP*U, 0, maxScroll); e.preventDefault() }
   else if(e.key==="ArrowLeft"){ target = clamp(target - GAP*U, 0, maxScroll); e.preventDefault() }
   else if(e.key==="Escape"){
@@ -724,35 +739,102 @@ addEventListener("keydown", e=>{
 
 /* ---------------- quick view ---------------- */
 let qvToken = 0;
-const qvFaces = {};
 
-function buildQVImage(g){
-  const m = IMGMETA[g.code];
-  const mobile = innerWidth<=820;
-  const s = mobile ? Math.min(0.9*U, (innerWidth*0.74)/m.w) : 0.9*U;
-  const fw = m.w*s, fh = m.h*s;
-  qvinfo.style.marginTop = mobile ? ((fh + 34*U).toFixed(0)+"px") : "";
-  qvimg.innerHTML = '<div class="face front"><img alt="" src="'+IMG[g.code]+'"></div>'
-                  + '<div class="face side"><img alt="" src="'+IMG[g.code]+'"></div>';
-  const front = qvimg.querySelector(".face.front");
-  const side  = qvimg.querySelector(".face.side");
-  [front,side].forEach(f=>{
-    f.style.cssText = "position:absolute;top:0;left:0;right:auto;width:"+fw+"px;height:"+fh+"px;margin-left:"+(-fw/2)+"px;transition:opacity .25s ease;";
+/* ---------- real product photos ----------
+   The store's product page pulls its gallery from Firestore: pimgs/<code>.data is a
+   JSON array of image URLs. We read the same document on open (nothing embedded),
+   and fall back to the filenames the store ships for the three static products. */
+const FS_DB  = "https://firestore.googleapis.com/v1/projects/blok-store/databases/(default)/documents/";
+const FS_KEY = "AIzaSyDKY_vrdZnOe6nFjyBxYyavSzT1S5BMaIQ";
+const STATIC_IMGS = {"BLOK100": ["blok100-01-hero.webp", "blok100-02-collar.webp", "blok100-03-zipper.webp", "blok100-04-fabric.webp", "blok100-05-shoulders.webp", "blok100-06-cuff.webp", "blok100-07-hem.webp", "blok100-08-stitching.webp", "blok100-09-pocket.webp", "blok100-10-hardware.webp", "blok100-11-collar-inside.webp", "blok100-12-thickness.webp", "blok100-13-back.webp", "blok100-14-flatlay.webp", "blok100-15-code.webp"], "BLOK-9": ["400-detail-BLOK-9-01.webp", "401-detail-BLOK-9-02.webp", "402-detail-BLOK-9-03.webp", "403-detail-BLOK-9-04.webp", "404-detail-BLOK-9-05.webp"], "BLK-050": ["127-212-detail-BLK-050-01.webp", "128-213-detail-BLK-050-02.webp", "129-214-detail-BLK-050-03.webp", "130-215-detail-BLK-050-04.webp", "131-216-detail-BLK-050-05.webp", "132-217-detail-BLK-050-06.webp", "133-218-detail-BLK-050-07.webp", "134-219-detail-BLK-050-08.webp", "135-220-detail-BLK-050-09.webp", "136-221-detail-BLK-050-10.webp", "137-222-detail-BLK-050-11.webp", "138-223-detail-BLK-050-12.webp", "139-224-detail-BLK-050-13.webp", "140-225-detail-BLK-050-14.webp"], "BLOK-72": ["9-BLOK-72-green-01.webp", "10-BLOK-72-green-02.webp", "11-BLOK-72-green-03.webp", "12-BLOK-72-green-04.webp", "13-BLOK-72-green-05.webp", "14-BLOK-72-green-06.webp", "15-BLOK-72-green-07.webp", "16-BLOK-72-green-08.webp", "17-BLOK-72-green-09.webp", "18-BLOK-72-green-10.webp", "19-BLOK-72-green-11.webp", "20-BLOK-72-green-12.webp", "21-BLOK-72-green-13.webp", "22-BLOK-72-green-14.webp", "23-BLOK-72-green-15.webp"]};
+const galCache = {};
+const galState = {imgs:[], i:0, code:""};
+
+function relImg(u){
+  u = String(u||"");
+  if(/^(https?:|data:)/.test(u)) return u;
+  return "../" + u.replace(/^\.?\//,"");
+}
+function loadImgs(code){
+  if(galCache[code]) return Promise.resolve(galCache[code]);
+  return fetch(FS_DB + "pimgs/" + encodeURIComponent(code) + "?key=" + FS_KEY)
+    .then(r=> r.ok ? r.json() : null)
+    .then(j=>{
+      let a = [];
+      try{ if(j && j.fields && j.fields.data) a = JSON.parse(j.fields.data.stringValue || "[]") }catch(e){ a = [] }
+      if(!Array.isArray(a)) a = [];
+      if(!a.length) a = STATIC_IMGS[code] || [];
+      a = a.map(relImg);
+      if(a.length) galCache[code] = a;
+      return a;
+    })
+    .catch(()=> (STATIC_IMGS[code] || []).map(relImg));
+}
+function galBox(){ return $("#gbig") || qvimg; }
+
+function buildGallery(g, token){
+  galState.imgs = []; galState.i = 0; galState.code = g.code;
+  qvimg.innerHTML =
+      '<div class="gal">'
+    +   '<div class="gbig" id="gbig">'
+    +     '<img id="gbimg" alt="" src="'+IMG[g.code]+'">'
+    +     '<button class="garw prev" id="gprev" aria-label="الصورة السابقة">›</button>'
+    +     '<button class="garw next" id="gnext" aria-label="الصورة التالية">‹</button>'
+    +     '<div class="gcount" id="gcount"></div>'
+    +     '<div class="gload" id="gload">بنجيب صور القطعة…</div>'
+    +   '</div>'
+    +   '<div class="gthumbs" id="gthumbs"></div>'
+    + '</div>';
+  $("#gprev").addEventListener("click", ()=> galStep(-1));
+  $("#gnext").addEventListener("click", ()=> galStep(1));
+  $("#gthumbs").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-i]"); if(!b) return;
+    galState.i = +b.dataset.i; galPaint();
   });
-  front.style.transform = "none";
-  side.style.transform = "none";
-  side.style.filter = "brightness(.72) saturate(.9)";
-  side.style.opacity = "0";
-  front.style.opacity = "1";
-  qvFaces.front = front; qvFaces.side = side; qvFaces.w = fw; qvFaces.h = fh;
-  return {fw,fh};
+  const bg = $("#gbig");
+  let x0=0, y0=0, on=0;
+  bg.addEventListener("touchstart", e=>{ const t=e.touches[0]; x0=t.clientX; y0=t.clientY; on=1 }, {passive:true});
+  bg.addEventListener("touchend", e=>{
+    if(!on) return; on=0;
+    const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0;
+    if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3) galStep(dx>0 ? -1 : 1);
+  }, {passive:true});
+
+  loadImgs(g.code).then(list=>{
+    if(token !== qvToken) return;
+    if(!list.length){ const l=$("#gload"); if(l) l.textContent = "صور القطعة مش متاحة دلوقتي"; return }
+    galState.imgs = list; galState.i = 0; galPaint();
+  });
 }
 
-function setQVView(v){
-  qvView = v;
-  qvFaces.front.style.opacity = v==="front" ? "1" : "0";
-  qvFaces.side.style.opacity  = v==="side"  ? "1" : "0";
-  $$(".qv-tabs button").forEach(b=> b.classList.toggle("on", b.dataset.view===v));
+function galPaint(){
+  const list = galState.imgs, box = $("#gbig");
+  if(!box || !list.length) return;
+  const gl = $("#gload"); if(gl) gl.remove();
+  const im = $("#gbimg");
+  const src = list[galState.i];
+  im.src = src; im.alt = galState.code;
+  $("#gcount").textContent = (galState.i+1) + " / " + list.length;
+  const T = $("#gthumbs");
+  if(T.querySelectorAll("button[data-i]").length !== list.length){
+    T.innerHTML = list.map((u,k)=>'<button type="button" data-i="'+k+'" aria-label="صورة '+(k+1)+'"><img src="'+u+'" alt="" loading="lazy"></button>').join("");
+  }
+  const bs = T.querySelectorAll("button[data-i]");
+  for(let k=0;k<bs.length;k++) bs[k].classList.toggle("on", k===galState.i);
+  const cur = bs[galState.i];
+  if(cur && T.scrollWidth > T.clientWidth){
+    const tl = cur.offsetLeft - (T.clientWidth - cur.offsetWidth)/2;
+    try{ T.scrollTo({left:tl, behavior:"smooth"}) }catch(e){ T.scrollLeft = tl }
+  }
+  const nx = list[(galState.i+1) % list.length];
+  if(nx && nx !== src){ const pr = new Image(); pr.src = nx }
+}
+
+function galStep(d){
+  const n = galState.imgs.length;
+  if(n < 2) return;
+  galState.i = (galState.i + d + n) % n;
+  galPaint();
 }
 
 function openQV(i){
@@ -780,8 +862,7 @@ function openQV(i){
   const btn = $("#qvadd");
   btn.classList.remove("busy"); $("#qvaddt").textContent = "أضف للسلة";
 
-  buildQVImage(g);
-  setQVView("front");
+  buildGallery(g, token);
   document.body.classList.add("qv-open");
   qv.setAttribute("aria-hidden","false");
 
@@ -792,13 +873,14 @@ function openQV(i){
   });
 
   const srcRect = (p.hov ? p.front : p.side).getBoundingClientRect();
-  const tgtRect = qvFaces.front.getBoundingClientRect();
+  const tgtRect = galBox().getBoundingClientRect();
   p.el.classList.add("hidden");
 
   if(reduce || !srcRect.height || !tgtRect.height){ qvimg.style.transform="none"; qvimg.style.opacity="1"; return }
   const s = srcRect.height/tgtRect.height;
   const dx = srcRect.left - tgtRect.left;
   const dy = srcRect.top - tgtRect.top;
+  qvimg.getAnimations().forEach(an=>{ try{ an.cancel() }catch(e){} });
   qvimg.style.transformOrigin = "0 0";
   const a = qvimg.animate([
     {transform:"translate("+dx+"px,"+dy+"px) scale("+s+")", opacity:.6},
@@ -815,12 +897,13 @@ function closeQV(after){
   qv.setAttribute("aria-hidden","true");
   const p = PIECES[qvIdx];
   const back = ()=>{
+    qvimg.getAnimations().forEach(an=>{ try{ an.cancel() }catch(e){} });
     if(p) p.el.classList.remove("hidden");
     qvimg.style.transform="none"; qvimg.style.opacity="1";
     if(after) after();
   };
   if(!p || reduce){ back(); return }
-  const curRect = (qvView==="front" ? qvFaces.front : qvFaces.side).getBoundingClientRect();
+  const curRect = galBox().getBoundingClientRect();
   const srcRect = (p.hov ? p.front : p.side).getBoundingClientRect();
   if(!curRect.height || !srcRect.height){ back(); return }
   const s = srcRect.height/curRect.height;
@@ -833,7 +916,6 @@ function closeQV(after){
   a.onfinish = ()=>{ if(token===qvToken) back() };
 }
 
-$$(".qv-tabs button").forEach(b=> b.addEventListener("click", ()=>{ if(qvFaces.front) setQVView(b.dataset.view) }));
 $("#qvclose").addEventListener("click", ()=> closeQV());
 
 /* ---------------- add to cart: fly into the bag ---------------- */
@@ -844,7 +926,7 @@ $("#qvadd").addEventListener("click", ()=>{
   adding = true;
   const btn = $("#qvadd");
   btn.classList.add("busy"); $("#qvaddt").textContent = "بنضيف…";
-  const rect = (qvView==="front" ? qvFaces.front : qvFaces.side).getBoundingClientRect();
+  const rect = galBox().getBoundingClientRect();
 
   setTimeout(()=>{
     closeQV();
