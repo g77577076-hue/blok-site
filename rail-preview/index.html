@@ -15,11 +15,11 @@
   --bg:#14171A; --panel:#1B2024; --panel2:#20262B;
   --ink:#F3EFE6; --sand:#CFCBC2; --bronze:#C98A5B; --bronze-d:#8E5C39;
   --hair:rgba(243,239,230,.13); --muted:#8F8A80; --tag:#EFE9DC;
-  --rail-top:270; --rail-sag:74; --gap:121; --gs:.455; --start:113;
+  --rail-top:264; --rail-sag:58; --gap:178; --gs:.62; --start:150;
   --ease:cubic-bezier(.22,1,.36,1);
 }
 @media (max-width:820px){
-  :root{ --rail-top:292; --rail-sag:30; --gap:80; --gs:.30; --start:46; }
+  :root{ --rail-top:288; --rail-sag:24; --gap:150; --gs:.45; --start:90; }
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg)}
@@ -151,12 +151,13 @@ html.is-loading .f-left,html.is-loading .f-right,html.is-loading .progress{opaci
 .face.side img{transform:scaleX(.40);filter:brightness(.68) saturate(.85);transform-origin:50% 0}
 .tag{
   position:absolute;display:flex;align-items:center;justify-content:center;gap:calc(2 * var(--u));
-  height:calc(19 * var(--u));padding:0 calc(6 * var(--u));border-radius:calc(3 * var(--u));
-  background:var(--tag);color:#191C1F;font-size:calc(9.6 * var(--u));font-weight:700;
+  height:calc(26 * var(--u));padding:0 calc(9 * var(--u));border-radius:calc(4 * var(--u));
+  background:var(--tag);color:#191C1F;font-size:calc(12.6 * var(--u));font-weight:700;
   box-shadow:0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.45);
   white-space:nowrap;pointer-events:none;
 }
-.tag::before{content:"";position:absolute;top:calc(3 * var(--u));right:50%;width:calc(3 * var(--u));height:calc(3 * var(--u));border-radius:50%;background:#B4A992}
+.tag::before{content:"";position:absolute;top:calc(4 * var(--u));right:50%;width:calc(3 * var(--u));height:calc(3 * var(--u));border-radius:50%;background:#B4A992}
+.tag::after{content:"";position:absolute;bottom:100%;left:50%;width:1px;height:calc(8 * var(--u));background:rgba(201,138,91,.55)}
 .shadow{
   position:absolute;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side, rgba(0,0,0,.26), transparent);
@@ -194,7 +195,7 @@ html.is-loading .f-left,html.is-loading .f-right,html.is-loading .progress{opaci
   .f-left{right:calc(24 * var(--u));bottom:calc(30 * var(--u));font-size:calc(13 * var(--u))}
   .progress{bottom:calc(34 * var(--u));width:calc(110 * var(--u))}
   .headline{font-size:calc(25 * var(--u));gap:calc(7 * var(--u));white-space:normal;flex-wrap:wrap;justify-content:center;max-width:92vw;line-height:1.45}
-  .tag{height:calc(16 * var(--u));font-size:calc(8.4 * var(--u));padding:0 calc(5 * var(--u))}
+  .tag{height:calc(22 * var(--u));font-size:calc(11 * var(--u));padding:0 calc(7 * var(--u))}
   .eyebrow{font-size:calc(10.6 * var(--u));gap:calc(11 * var(--u))}
   .nlinks{display:none}
   .mark{right:calc(20 * var(--u));font-size:calc(21 * var(--u))}
@@ -474,7 +475,7 @@ const bagBtn=$("#bag"), badge=$("#badge"), hint=$("#hint"), plabel=$("#plabel"),
 const qv=$("#qv"), qvimg=$("#qvimg"), qvinfo=$("#qvinfo");
 const drawer=$("#drawer"), drows=$("#drows"), dcount=$("#dcount"), dsub=$("#dsub"), dwa=$("#dwa");
 
-let U=1, W=0, H=0, GAP=121, GS=.455, START=113, RAILTOP=270, SAG=74;
+let U=1, W=0, H=0, GAP=178, GS=.62, START=150, RAILTOP=264, SAG=58;
 let maxScroll=0, target=0, cur=0, vel=0, dragging=false, dragMoved=false;
 let hoverIdx=-1, qvOpen=false, qvIdx=-1, adding=false, qvView="front", lastPtr="mouse", touchIdx=-1;
 let lastT=0, ready=false;
@@ -493,11 +494,11 @@ function measure(){
   U = w>820 ? Math.min(w/1440, h/900) : Math.min(w/390, h/780);
   document.documentElement.style.setProperty("--u", U+"px");
   const cs=getComputedStyle(document.documentElement);
-  RAILTOP=parseFloat(cs.getPropertyValue("--rail-top"))||270;
-  SAG=parseFloat(cs.getPropertyValue("--rail-sag"))||74;
-  GAP=parseFloat(cs.getPropertyValue("--gap"))||121;
-  GS=parseFloat(cs.getPropertyValue("--gs"))||.455;
-  START=parseFloat(cs.getPropertyValue("--start"))||113;
+  RAILTOP=parseFloat(cs.getPropertyValue("--rail-top"))||264;
+  SAG=parseFloat(cs.getPropertyValue("--rail-sag"))||58;
+  GAP=parseFloat(cs.getPropertyValue("--gap"))||178;
+  GS=parseFloat(cs.getPropertyValue("--gs"))||.62;
+  START=parseFloat(cs.getPropertyValue("--start"))||150;
   W = zone.clientWidth; H = zone.clientHeight;
   if(!W||!H) return false;
   maxScroll = Math.max(0, (2*START + (ORDER.length-1)*GAP)*U - W);
@@ -521,7 +522,7 @@ function drawRail(){
 
 /* ---------------- build pieces ---------------- */
 const PIECES = [];
-const TAGS = [-5,4,-3,6,-4,3,-6,4,-3,5];
+const TAGS = [-3,2,-2,3,-3,2,-3,2,-2,3];
 
 function hangerSVG(w){
   const h=w*0.29;
@@ -546,13 +547,13 @@ function build(){
       +'<div class="hanger"></div>'
       +'<div class="face side"><img alt="" src="'+IMG[g.code]+'"></div>'
       +'<div class="face front"><img alt="" src="'+IMG[g.code]+'"></div>'
-      +'<div class="tag">'+money(g.price)+'</div>'
-      +'</div></div><div class="shadow"></div></div>';
+      +'</div></div><div class="shadow"></div></div>'
+      +'<div class="tag">'+money(g.price)+'</div>';
     piecesBox.appendChild(el);
     const p = {el, gi, g, i,
       drop: $(".drop",el), sway: $(".sway",el), lift: $(".lift",el),
       side: $(".face.side",el), front: $(".face.front",el),
-      hanger: $(".hanger",el), tag: $(".tag",el), shadow: $(".shadow",el), hit: $(".hit",el),
+      hanger: $(".hanger",el), tag: $(".tag",el), shadow: $(".shadow",el), hit: $(".hit",el), tagW: 60,
       a:0, av:0, off:0, offT:0, hov:false};
     PIECES.push(p);
 
@@ -585,9 +586,7 @@ function sizePieces(){
     p.hanger.innerHTML = hangerSVG(hw);
     p.hanger.style.width=hw+"px"; p.hanger.style.height=hh+"px";
     p.hanger.style.left="0"; p.hanger.style.right="auto"; p.hanger.style.marginLeft=(-hw/2)+"px";
-    p.tag.style.top = (hh*1.55)+"px";
-    p.tag.style.left = (fw*0.14)+"px";
-    p.tag.style.transform = "rotate("+TAGS[p.i%TAGS.length]+"deg)";
+    p.tagW = p.tag.offsetWidth || 80;
     p.shadow.style.width = (110*(GS/0.48)*U)+"px";
     p.shadow.style.height = (16*U)+"px";
     p.shadow.style.top = (top+fh-2*U)+"px";
@@ -623,6 +622,14 @@ function frame(t){
     if(p.off !== p.offT){
       p.off += (p.offT-p.off)*0.16*dt;
       if(Math.abs(p.offT-p.off) < 0.25) p.off = p.offT;
+    }
+    const tw = p.tagW, m = 10*U;
+    const onScreen = x > -GAP*U*0.55 && x < W + GAP*U*0.55;
+    p.tag.style.opacity = onScreen ? "1" : "0";
+    if(onScreen){
+      const tx = Math.min(Math.max(x - GAP*U*0.5, m), Math.max(m, W - tw - m));
+      p.tag.style.left = (tx - x).toFixed(1)+"px";
+      p.tag.style.top  = (railY(tx) - railY(x) + 7*U).toFixed(1)+"px";
     }
   }
   if(maxScroll>0) thumb.style.right = (cur/maxScroll*42).toFixed(2)+"%";
